@@ -3,21 +3,21 @@ import './App.css'
 import MainPage from './MainPage.jsx'
 import VideoCall from './VideoCall.jsx'
 import { Routes , Route } from 'react-router'
-
+import Navbar from './components/Navbar.jsx'
 function App() {
-  const [page,setpage] = useState("MainPage")
 
   return (
     <div>
 
-      <Routes>
-        <Route path={"/"} element={<MainPage/>}></Route>
-        <Route path={"/VideoCall"} element={<VideoCall/>}></Route>
-      </Routes>
+      <div>
+            <Navbar />
+      </div>
 
-      
-
-    </div>
+    <Routes>
+        <Route path="/" element={<MainPage />} />
+        <Route path="/VideoCall" element={<VideoCall />} />
+    </Routes>
+</div>
   )
 }
 

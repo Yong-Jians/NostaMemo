@@ -8,6 +8,9 @@ import { fileURLToPath } from "node:url"
 
 import SocketSetup from "./websocket.js"
 import { websocketRouter } from "./websocket.js"
+import cors from "cors"
+
+
 
 
 
@@ -27,6 +30,11 @@ const __dirname = path.dirname(__filename)
 
 app.use(exp.json())
 app.use(exp.static(path.join(__dirname,"myapp/dist")))
+
+
+app.use(cors({
+    origin : ["http://localhost:5173"]
+}))
 
 
 app.use(websocketRouter)

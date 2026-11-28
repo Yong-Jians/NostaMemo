@@ -207,6 +207,16 @@ export default function SocketSetup(server) {
             }
 
 
+            if (Data.type == "onPeerMuteVideo") {
+                const finduser = [...User_List.values()].find(user => user["id"] == Data.target)
+
+                if (finduser) {
+
+                    finduser["socket"].send(JSON.stringify({ type: "onPeerMuteVideo", target: Data.mutedId, mute: Data.mute }))
+                }
+            }
+
+
 
 
         })

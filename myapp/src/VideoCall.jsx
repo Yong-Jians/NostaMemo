@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { useNavigate } from 'react-router'
-
+import "./css/videocall.css"
 
 export default function VideoCall() {
     const navigate = useNavigate()
@@ -20,6 +20,7 @@ export default function VideoCall() {
     const idREF = useRef("")
     const [mute, setMuteStatus] = useState(false)
     const [muteAll, setMuteAll] = useState(false)
+    const [muteVideo,SetMuteVideo] = useState(false)
 
     const messgeQueueREF = useState(Promise.resolve())
 
@@ -44,6 +45,15 @@ export default function VideoCall() {
         }
     }
 
+    function DisableVideo() {
+        const muted = !muteVideo
+        SetMuteVideo(muted)
+
+         peerList.map((peer) => {
+            websocketREF.current.send(JSON.stringify({ type: "onPeerMuteVideo", target: peer["id"], mutedId: userId, mute: !muteVideo }))
+        })
+    }
+
 
 
     function Mute() {
@@ -53,15 +63,6 @@ export default function VideoCall() {
         peerList.map((peer) => {
             websocketREF.current.send(JSON.stringify({ type: "onPeerMute", target: peer["id"], mutedId: userId, mute: !mute }))
         })
-
-
-        // localVideoREF.current?.srcObject
-        //     ?.getAudioTracks()
-        //     .forEach(track => {
-        //         track.enabled = !nextMuted;
-        //     });
-
-        // console.log(nextMuted ? "muted!!" : "unmuted!!");
     }
 
     function MuteAll() {
@@ -70,6 +71,7 @@ export default function VideoCall() {
         console.log(ismute)
         Mute()
     }
+
 
     function Leave() {
 
@@ -115,8 +117,9 @@ export default function VideoCall() {
 
 
     useEffect(() => {
-        const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:"
-        const websocket = new WebSocket(`${wsProtocol}//${window.location.host}`)
+        const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+        const localhost = "//localhost:3000"
+        const websocket = new WebSocket(`${wsProtocol}//${window.location.host}`);
 
         websocketREF.current = websocket
 
@@ -155,7 +158,7 @@ export default function VideoCall() {
                     console.timeEnd("Camera initialization");
                 }
 
-                const response = await fetch("/getCredits")
+                const response = await fetch("/api/getCredits")
                 const data = await response.json()
 
                 const peerconfig = {
@@ -293,6 +296,22 @@ export default function VideoCall() {
                     );
                 }
             }
+
+                if (Data.type == "onPeerMuteVideo") {
+                console.log(Data.target, "wants videos to be muted!")
+                const getPeer = peerListREF.current.find(user => user["id"] == Data.target)
+                if (getPeer) {
+                    setRemoteStreams((prev) =>
+                        prev.map((peer) =>
+                            peer.user_id === Data.target
+                                ? { ...peer, mutedVideo: Data.mute }
+                                : peer
+                        )
+                    );
+                }
+            }
+
+
         }
         // CHANGED: closing is now a plain } instead of })
 
@@ -307,13 +326,13 @@ export default function VideoCall() {
 
 
     return (
-        <>
-            <h1>Your ID : {userId}</h1>
+        <div>
+            <h1 style={{position : "absolute" , bottom : 0}}>Your ID : {userId}</h1>
             {incall ? (
                 <>
                     <video ref={localVideoREF} autoPlay playsInline muted></video>
                     {remoteStreams.map((peer, index) => (
-                        <>
+                        <div >
                             <video key={index}
                                 autoPlay
                                 playsInline
@@ -322,6 +341,9 @@ export default function VideoCall() {
                                         video.srcObject = peer["stream"]
                                         if (video.srcObject !== peer.stream) video.srcObject = peer.stream;
                                         video.muted = muteAll || peer.muted;
+                                        video.srcObject.getVideoTracks().forEach((track)=> {
+                                            track.enabled = !peer.mutedVideo
+                                        })
                                         // console.log("Video srcObject:", video.srcObject)
                                         // console.log("Video tracks:", video.srcObject.getTracks())
                                         // console.log("Video tracks only:", video.srcObject.getVideoTracks())
@@ -330,22 +352,23 @@ export default function VideoCall() {
                             />
                             <p>ID : {peer.user_id}</p>
                             {peer["muted"] === false ? <p>Not muted</p> : <p>Muted</p>}
-                        </>
+                        </div>
                     ))}
 
 
                     <div>
                         <button onClick={Mute}>{mute === false ? "Mute" : "Unmute"}</button>
                         <button onClick={MuteAll}>{muteAll == false ? "Mute All" : "Unmute All"}</button>
+                        <button onClick={DisableVideo} >{muteVideo === false ? "Disable Video" : "Enable Video"}</button>
                         <button onClick={Leave}>Leave call</button>
                     </div>
                 </>
             ) : (
-                <>
+                <div className='Join-Container'>
                     <button onClick={() => { setInCall(true), joinSingle() }}>Single Call</button>
                     <button onClick={() => { setInCall(true), joinGroup() }} >Group calls</button>
-                </>
+                </div>
             )}
-        </>
+        </div>
     )
 }

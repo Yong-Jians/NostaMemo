@@ -1,48 +1,135 @@
-.Container {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translate(-50%,-50%);
-    border: 5px solid black;
-    border-radius: 5px;
-    height: 40vh;
-    width: 40vw;
-    background-image: linear-gradient(blue,white);
+:root {
+    --pink: #ff5fa2;
+    --orange: #ffa23c;
+    --ink: #5a2a47;
 }
 
-.LocalContainer {
+.main {
+    position: relative;
+    min-height: 100vh;
+    overflow: hidden;
     display: flex;
-    justify-content: center;
     flex-direction: column;
-
-    position: absolute;
-    left: 20%;
-    bottom: 0;
-    transform: translate(-50%,-50%);
-    border: 5px solid black;
-    border-radius: 5px;
-    height: 40vh;
-    width: 40vw;
-    background-image: linear-gradient(blue,white);
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    padding: 32px 20px;
+    font-family: 'Fredoka', system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, #fff7f3 0%, #ffe9f1 50%, #fff1e0 100%);
 }
 
-
-.RemoteContainer {
-    display: flex;
-    justify-content: center;
-    flex-direction: column;
-
+/* soft floating blobs */
+.blob {
     position: absolute;
-    right: -20%;
-    bottom: 0;
-    transform: translate(-50%,-50%);
-    border: 5px solid black;
-    border-radius: 5px;
-    height: 40vh;
-    width: 40vw;
-    background-image: linear-gradient(blue,white);
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+    z-index: 0;
+    animation: float 9s ease-in-out infinite;
+}
+.blob-pink   { width: 380px; height: 380px; background: var(--pink);   top: -100px; left: -100px; }
+.blob-orange { width: 340px; height: 340px; background: var(--orange); bottom: -100px; right: -80px; animation-delay: -4s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(30px); }
+}
+
+.hero, .features, .footer { position: relative; z-index: 1; }
+
+.hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+}
+
+.hero-logo {
+    width: min(420px, 85vw);
+    mix-blend-mode: multiply; /* hides the white background of the logo */
+}
+
+.hero-title {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    font-weight: 700;
+}
+
+.hero-sub {
+    margin: 0;
+    max-width: 420px;
+    font-size: 1.1rem;
+    opacity: 0.8;
+}
+
+/* glossy bubble button, same look as the logo */
+.join-btn {
+    margin-top: 12px;
+    padding: 20px 64px;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(180deg, var(--pink) 0%, var(--orange) 100%);
+    box-shadow:
+        inset 0 6px 10px rgba(255, 255, 255, 0.55),
+        inset 0 -6px 10px rgba(200, 80, 0, 0.25),
+        0 12px 30px rgba(255, 95, 162, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.join-btn:hover  { transform: translateY(-3px) scale(1.04); }
+.join-btn:active { transform: scale(0.97); }
+
+.online-count {
+    margin: 0;
+    font-size: 0.95rem;
+    opacity: 0.75;
+}
+.dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #3ddc84;
+    animation: pulse 1.6s infinite;
+}
+@keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6); }
+    100% { box-shadow: 0 0 0 10px rgba(61, 220, 132, 0); }
+}
+
+/* feature cards */
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+}
+.feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 180px;
+    padding: 18px 14px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(255, 95, 162, 0.15);
+    font-size: 1.4rem;
+}
+.feature b    { font-size: 1.05rem; }
+.feature span { font-size: 0.85rem; opacity: 0.7; text-align: center; }
+
+.footer {
+    font-size: 0.8rem;
+    opacity: 0.6;
 }
