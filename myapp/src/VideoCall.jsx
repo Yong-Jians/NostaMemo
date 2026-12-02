@@ -119,8 +119,8 @@ export default function VideoCall() {
 
     useEffect(() => {
         const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-        const localhost = "//localhost:3000"
-        const websocket = new WebSocket(`${wsProtocol}//${localhost}`);
+        // const localhost = "//localhost:3000"
+        const websocket = new WebSocket(`${wsProtocol}//${"omegle-inspired-video-call-app.onrender.com"}`);
 
         websocketREF.current = websocket
 
