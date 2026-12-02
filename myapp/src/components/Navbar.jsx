@@ -8,7 +8,9 @@ export default function Navbar() {
     const location = useLocation()
 
     return (
-        <nav className="navbar navBar w-100">
+        <div>
+            {location.pathname !== "/VideoCall" && (
+                  <nav className="navbar navBar w-100">
             <div className="container-fluid d-flex align-items-center">
                 <a className="navbar-brand m-0" href="/" aria-label="NostaMemo home">
                     <img src={logo} alt="NostaMemo" className="nav-logo" />
@@ -24,12 +26,14 @@ export default function Navbar() {
                     
                     {location.pathname == "/" && (
                     <button className="nav-cta" onClick={() => navigate("/VideoCall")}>
-                        Start chatting! &rarr;
+                        Start chatting!
                     </button>
                     )} 
                 </div>
             </div>
         </nav>
+            )}
+        </div>
     );
 }
 

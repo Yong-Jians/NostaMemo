@@ -10,6 +10,10 @@ export let group_calls = new Map()
 
 export const websocketRouter = express.Router()
 
+websocketRouter.get("/Health",(req,res)=> {
+    return res.status(200).json({status : "ready"})
+})
+
 
 websocketRouter.get("/getCredits", (req, res) => {
     return res.status(200).json({ username: process.env.TURN_USERNAME, password: process.env.TURN_PASSWORD })
@@ -31,21 +35,22 @@ export default function SocketSetup(server) {
                 if (single_calls.has(ws)) {
                     single_calls.delete(ws)
                 }
-                group_calls.forEach((room) => {
-                    const existingRoom = group_calls.get(room)
+                group_calls.forEach((room,key) => {
+                    
 
-                    if (existingRoom) {
-                        const userThatLeft = existingRoom.room.find(user => user["socket"] == ws)
+
+                        const userThatLeft = room.room.find(user => user["socket"] == ws)
 
                         if (!userThatLeft) { return }
 
-                        const updatedroom = existingRoom.room.filter(user => user["socket"] !== ws)
-                        existingRoom.room = updatedroom
+                        const updatedroom = room.room.filter(user => user["socket"] !== ws)
 
-                        if (existingRoom.room.length == 0) {
-                            group_calls.delete(existingRoom)
+                        room.room = updatedroom
+
+                        if (updatedroom.length == 0) {
+                            console.log("deleted empty group")
+                            group_calls.delete(key)
                         }
-                    }
                 })
 
             }
@@ -177,8 +182,8 @@ export default function SocketSetup(server) {
 
                 if (finduser) {
 
-                    if (single_calls.has(targetUser["socket"])) {
-                        single_calls.get(targetUser["socket"]).busy = false
+                    if (single_calls.has(finduser["socket"])) {
+                        single_calls.get(finduser["socket"]).busy = false
                         single_calls.delete(ws)
                     }
 

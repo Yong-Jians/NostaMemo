@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { useNavigate } from 'react-router'
 import "./css/videocall.css"
+import { User , UsersRoundCollaboration} from 'lucide-react'
 
 export default function VideoCall() {
     const navigate = useNavigate()
@@ -20,7 +21,7 @@ export default function VideoCall() {
     const idREF = useRef("")
     const [mute, setMuteStatus] = useState(false)
     const [muteAll, setMuteAll] = useState(false)
-    const [muteVideo,SetMuteVideo] = useState(false)
+    const [muteVideo, SetMuteVideo] = useState(false)
 
     const messgeQueueREF = useState(Promise.resolve())
 
@@ -49,7 +50,7 @@ export default function VideoCall() {
         const muted = !muteVideo
         SetMuteVideo(muted)
 
-         peerList.map((peer) => {
+        peerList.map((peer) => {
             websocketREF.current.send(JSON.stringify({ type: "onPeerMuteVideo", target: peer["id"], mutedId: userId, mute: !muteVideo }))
         })
     }
@@ -119,7 +120,7 @@ export default function VideoCall() {
     useEffect(() => {
         const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
         const localhost = "//localhost:3000"
-        const websocket = new WebSocket(`${wsProtocol}//${window.location.host}`);
+        const websocket = new WebSocket(`${wsProtocol}//${localhost}`);
 
         websocketREF.current = websocket
 
@@ -219,9 +220,9 @@ export default function VideoCall() {
 
                 PeerArray.map(async (peer) => {
 
-                     if (idREF.current > peer.id) return
+                    if (idREF.current > peer.id) return
 
-                     
+
                     const offer = await peer["peerObject"].createOffer()
 
                     const existingoffer = BufferingOffersREF.current.get(peer.id)
@@ -297,7 +298,7 @@ export default function VideoCall() {
                 }
             }
 
-                if (Data.type == "onPeerMuteVideo") {
+            if (Data.type == "onPeerMuteVideo") {
                 console.log(Data.target, "wants videos to be muted!")
                 const getPeer = peerListREF.current.find(user => user["id"] == Data.target)
                 if (getPeer) {
@@ -327,11 +328,12 @@ export default function VideoCall() {
 
     return (
         <div>
-            <h1 style={{position : "absolute" , bottom : 0}}>Your ID : {userId}</h1>
+            <h1 style={{bottom : 0,position : "absolute"}}>Your ID : {userId}</h1>
             {incall ? (
                 <>
-                    <video ref={localVideoREF} autoPlay playsInline muted></video>
-                    {remoteStreams.map((peer, index) => (
+                    <div className='Video-Container'>
+                                            <video ref={localVideoREF} autoPlay playsInline muted></video>
+                           {remoteStreams.map((peer, index) => (
                         <div >
                             <video key={index}
                                 autoPlay
@@ -341,7 +343,7 @@ export default function VideoCall() {
                                         video.srcObject = peer["stream"]
                                         if (video.srcObject !== peer.stream) video.srcObject = peer.stream;
                                         video.muted = muteAll || peer.muted;
-                                        video.srcObject.getVideoTracks().forEach((track)=> {
+                                        video.srcObject.getVideoTracks().forEach((track) => {
                                             track.enabled = !peer.mutedVideo
                                         })
                                         // console.log("Video srcObject:", video.srcObject)
@@ -354,9 +356,10 @@ export default function VideoCall() {
                             {peer["muted"] === false ? <p>Not muted</p> : <p>Muted</p>}
                         </div>
                     ))}
+                    </div>
 
 
-                    <div>
+                    <div className='Video-Call-Options-Div'>
                         <button onClick={Mute}>{mute === false ? "Mute" : "Unmute"}</button>
                         <button onClick={MuteAll}>{muteAll == false ? "Mute All" : "Unmute All"}</button>
                         <button onClick={DisableVideo} >{muteVideo === false ? "Disable Video" : "Enable Video"}</button>
@@ -365,8 +368,14 @@ export default function VideoCall() {
                 </>
             ) : (
                 <div className='Join-Container'>
-                    <button onClick={() => { setInCall(true), joinSingle() }}>Single Call</button>
-                    <button onClick={() => { setInCall(true), joinGroup() }} >Group calls</button>
+                    <div>
+                        <User/>
+                        <button onClick={() => { setInCall(true), joinSingle() }}>Single Call</button>
+                    </div>
+                    <div>
+                        <UsersRoundCollaboration/>
+                        <button onClick={() => { setInCall(true), joinGroup() }} >Group calls</button>
+                    </div>
                 </div>
             )}
         </div>
