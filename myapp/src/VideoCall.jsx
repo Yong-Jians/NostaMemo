@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import { useNavigate } from 'react-router'
 import "./css/videocall.css"
-import { User , UsersRoundCollaboration} from 'lucide-react'
+import { User, UsersRoundCollaboration } from 'lucide-react'
 
 export default function VideoCall() {
     const navigate = useNavigate()
@@ -145,19 +145,61 @@ export default function VideoCall() {
 
                 console.log(otherPeers)
 
-                console.time("Camera initialization");
-                const devices = await navigator.mediaDevices.enumerateDevices()
-                const camera = devices.filter(device => device.kind == "videoinput" && device.label == "Integrated Camera (30c9:00ac)")
-                const microphone = devices.filter(device => device.kind == "audioinput" && device.label == "Microphone Array (Realtek(R) Audio)")
+                // console.time("Camera initialization");
+                // const devices = await navigator.mediaDevices.enumerateDevices()
+                // const camera = devices.filter(device => device.kind == "videoinput" && device.label == "Integrated Camera (30c9:00ac)")
+                // const microphone = devices.filter(device => device.kind == "audioinput" && device.label == "Microphone Array (Realtek(R) Audio)")
 
-                if (!localVideoREF.current?.srcObject) {
-                    const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: camera[0].deviceId } }, audio: { deviceId: { exact: microphone[0].deviceId } } })
-                    localStreamId.current = stream.id
-                    localVideoREF.current.srcObject = stream
-                    localStreamREF.current = stream
+                // if (!localVideoREF.current?.srcObject) {
+                //     const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: camera[0].deviceId } }, audio: { deviceId: { exact: microphone[0].deviceId } } })
+                //     localStreamId.current = stream.id
+                //     localVideoREF.current.srcObject = stream
+                //     localStreamREF.current = stream
 
-                    console.timeEnd("Camera initialization");
+                //     console.timeEnd("Camera initialization");
+                // }
+
+
+                try {
+                    console.time("Camera initialization");
+
+                    if (!localVideoREF.current?.srcObject) {
+
+                        // Request default camera and microphone
+                        const stream = await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                            audio: true
+                        });
+
+                        // Store stream information
+                        localStreamId.current = stream.id;
+                        localStreamREF.current = stream;
+
+                        // Attach stream to video element
+                        localVideoREF.current.srcObject = stream;
+
+                        // Enumerate available devices AFTER permission is granted
+                        const devices = await navigator.mediaDevices.enumerateDevices();
+
+                        const cameras = devices.filter(
+                            device => device.kind === "videoinput"
+                        );
+
+                        const microphones = devices.filter(
+                            device => device.kind === "audioinput"
+                        );
+
+                        console.log("Available cameras:", cameras);
+                        console.log("Available microphones:", microphones);
+
+                        console.timeEnd("Camera initialization");
+                    }
+
+                } catch (error) {
+                    console.error("Camera initialization failed:", error);
                 }
+
+
 
                 const response = await fetch("/api/getCredits")
                 const data = await response.json()
@@ -328,34 +370,34 @@ export default function VideoCall() {
 
     return (
         <div>
-            <h1 style={{bottom : 0,position : "absolute"}}>Your ID : {userId}</h1>
+            <h1 style={{ bottom: 0, position: "absolute" }}>Your ID : {userId}</h1>
             {incall ? (
                 <>
                     <div className='Video-Container'>
-                                            <video ref={localVideoREF} autoPlay playsInline muted></video>
-                           {remoteStreams.map((peer, index) => (
-                        <div >
-                            <video key={index}
-                                autoPlay
-                                playsInline
-                                ref={(video) => {
-                                    if (video) {
-                                        video.srcObject = peer["stream"]
-                                        if (video.srcObject !== peer.stream) video.srcObject = peer.stream;
-                                        video.muted = muteAll || peer.muted;
-                                        video.srcObject.getVideoTracks().forEach((track) => {
-                                            track.enabled = !peer.mutedVideo
-                                        })
-                                        // console.log("Video srcObject:", video.srcObject)
-                                        // console.log("Video tracks:", video.srcObject.getTracks())
-                                        // console.log("Video tracks only:", video.srcObject.getVideoTracks())
-                                    }
-                                }}
-                            />
-                            <p>ID : {peer.user_id}</p>
-                            {peer["muted"] === false ? <p>Not muted</p> : <p>Muted</p>}
-                        </div>
-                    ))}
+                        <video ref={localVideoREF} autoPlay playsInline muted></video>
+                        {remoteStreams.map((peer, index) => (
+                            <div >
+                                <video key={index}
+                                    autoPlay
+                                    playsInline
+                                    ref={(video) => {
+                                        if (video) {
+                                            video.srcObject = peer["stream"]
+                                            if (video.srcObject !== peer.stream) video.srcObject = peer.stream;
+                                            video.muted = muteAll || peer.muted;
+                                            video.srcObject.getVideoTracks().forEach((track) => {
+                                                track.enabled = !peer.mutedVideo
+                                            })
+                                            // console.log("Video srcObject:", video.srcObject)
+                                            // console.log("Video tracks:", video.srcObject.getTracks())
+                                            // console.log("Video tracks only:", video.srcObject.getVideoTracks())
+                                        }
+                                    }}
+                                />
+                                <p>ID : {peer.user_id}</p>
+                                {peer["muted"] === false ? <p>Not muted</p> : <p>Muted</p>}
+                            </div>
+                        ))}
                     </div>
 
 
@@ -369,11 +411,11 @@ export default function VideoCall() {
             ) : (
                 <div className='Join-Container'>
                     <div>
-                        <User/>
+                        <User />
                         <button onClick={() => { setInCall(true), joinSingle() }}>Single Call</button>
                     </div>
                     <div>
-                        <UsersRoundCollaboration/>
+                        <UsersRoundCollaboration />
                         <button onClick={() => { setInCall(true), joinGroup() }} >Group calls</button>
                     </div>
                 </div>
