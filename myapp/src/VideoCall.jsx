@@ -119,8 +119,9 @@ export default function VideoCall() {
 
     useEffect(() => {
         const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-        // const localhost = "//localhost:3000"
-        const websocket = new WebSocket(`${wsProtocol}//${"omegle-inspired-video-call-app.onrender.com"}`);
+         const localhost = "//localhost:3000"
+         const remote = "omegle-inspired-video-call-app.onrender.com"
+        const websocket = new WebSocket(`${"wss:"}//${remote }`);
 
         websocketREF.current = websocket
 
@@ -167,7 +168,10 @@ export default function VideoCall() {
 
                         // Request default camera and microphone
                         const stream = await navigator.mediaDevices.getUserMedia({
-                            video: true,
+                            video: {
+                                frameRate: { ideal: 30, max: 60 },
+                                facingMode: "environment"
+                            },
                             audio: true
                         });
 
@@ -217,6 +221,8 @@ export default function VideoCall() {
 
                 otherPeers.forEach(user => {
                     const peer = new RTCPeerConnection(peerconfig)
+
+
 
                     peer.oniceconnectionstatechange = () => {
                         console.log(user["id"], "ICE:", peer.iceConnectionState, "| conn:", peer.connectionState)

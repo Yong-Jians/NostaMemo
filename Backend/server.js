@@ -64,6 +64,7 @@ app.use((req, res, next) => {
 
 
 app.use(websocketRouter)
+app.use(limiter)
 
 
 
