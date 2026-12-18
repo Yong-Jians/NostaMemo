@@ -121,7 +121,7 @@ export default function VideoCall() {
         const wsProtocol = window.location.protocol === "https:" ? "wss:" : "ws:";
          const localhost = "//localhost:3000"
          const remote = "omegle-inspired-video-call-app.onrender.com"
-        const websocket = new WebSocket(`${"wss:"}//${remote }`);
+        const websocket = new WebSocket(`${"wss:"}//${remote}`);
 
         websocketREF.current = websocket
 
@@ -135,6 +135,7 @@ export default function VideoCall() {
 
             websocket.send(JSON.stringify({ type: "addUser", id: randomid }))
         })
+
 
         // CHANGED: was websocket.addEventListener("message", async (e) => {
         async function handleMessage(e) {

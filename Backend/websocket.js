@@ -10,8 +10,8 @@ export let group_calls = new Map()
 
 export const websocketRouter = express.Router()
 
-websocketRouter.get("/Health",(req,res)=> {
-    return res.status(200).json({status : "ready"})
+websocketRouter.get("/Health", (req, res) => {
+    return res.status(200).json({ status: "ready" })
 })
 
 
@@ -33,24 +33,46 @@ export default function SocketSetup(server) {
                 console.log("removed user")
 
                 if (single_calls.has(ws)) {
+
+                    const otherCallerId = single_calls.get(ws).otherCaller;
+
+                    const otherCaller = [...single_calls.values()]
+                        .find(user => user.id === otherCallerId);
+
+                    if (otherCaller) {
+                        console.log("inform user");
+
+                        otherCaller.socket.send(JSON.stringify({
+                            type: "onPeerLeave",
+                            id: single_calls.get(ws).id
+                        }));
+                    }
+
+
                     single_calls.delete(ws)
                 }
-                group_calls.forEach((room,key) => {
-                    
+                group_calls.forEach((room, key) => {
 
 
-                        const userThatLeft = room.room.find(user => user["socket"] == ws)
 
-                        if (!userThatLeft) { return }
+                    const userThatLeft = room.room.find(user => user["socket"] == ws)
 
-                        const updatedroom = room.room.filter(user => user["socket"] !== ws)
+                    if (!userThatLeft) { return }
 
-                        room.room = updatedroom
+                    const updatedroom = room.room.filter(user => user["socket"] !== ws)
 
-                        if (updatedroom.length == 0) {
-                            console.log("deleted empty group")
-                            group_calls.delete(key)
-                        }
+                    room.room = updatedroom
+
+                    if (updatedroom.length == 0) {
+                        console.log("deleted empty group")
+                        group_calls.delete(key)
+                    }
+
+
+                    updatedroom.forEach((user) => {
+                        console.log("inform user")
+                        user["socket"].send(JSON.stringify({ type: "onPeerLeave", id: userThatLeft.id }))
+                    })
                 })
 
             }
@@ -75,7 +97,7 @@ export default function SocketSetup(server) {
                     if (Data.call_type == "single") {
                         if (!single_calls.has(ws)) {
                             single_calls.set(ws,
-                                { id: User_List.get(ws).id, socket: ws, busy: false }
+                                { id: User_List.get(ws).id, socket: ws, busy: false, otherCaller: "" }
                             )
                             const getUsers = [...single_calls.values()].filter(user => user["busy"] !== true)
 
@@ -88,31 +110,31 @@ export default function SocketSetup(server) {
 
                             const avaliableGroupcalls = [...group_calls.values()].filter(room => room["room"].length < 5)
 
-                            if (avaliableGroupcalls.length > 0 ) {
+                            if (avaliableGroupcalls.length > 0) {
 
                                 avaliableGroupcalls[0].room.push({ id: User_List.get(ws).id, socket: ws, busy: false })
 
-                                 const getUsers = avaliableGroupcalls[0].room
+                                const getUsers = avaliableGroupcalls[0].room
 
 
-                                    getUsers.forEach((user) => {
-                                        user["socket"].send(JSON.stringify({ type: "getPeers", otherPeers: getUsers, id: user["id"] }))
-                                    })
+                                getUsers.forEach((user) => {
+                                    user["socket"].send(JSON.stringify({ type: "getPeers", otherPeers: getUsers, id: user["id"] }))
+                                })
 
 
-                            }else {
-                                  const room_name = `room${group_calls.size}`
-                            group_calls.set(room_name, { room: [] })
+                            } else {
+                                const room_name = `room${group_calls.size}`
+                                group_calls.set(room_name, { room: [] })
 
 
-                            group_calls.get(room_name).room.push({ id: User_List.get(ws).id, socket: ws, busy: false })
+                                group_calls.get(room_name).room.push({ id: User_List.get(ws).id, socket: ws, busy: false })
 
 
-                            const getUsers = group_calls.get(room_name).room
+                                const getUsers = group_calls.get(room_name).room
 
-                            getUsers.forEach((user) => {
-                                user["socket"].send(JSON.stringify({ type: "getPeers", otherPeers: getUsers, id: user["id"] }))
-                            })
+                                getUsers.forEach((user) => {
+                                    user["socket"].send(JSON.stringify({ type: "getPeers", otherPeers: getUsers, id: user["id"] }))
+                                })
 
 
                             }
@@ -144,10 +166,10 @@ export default function SocketSetup(server) {
                 const targetUser = [...User_List.values()].find(user => user["id"] == Data.target)
 
 
-            if (targetUser) {
-                
-                targetUser["socket"].send(JSON.stringify({ type: "receiveCandidate", candidate: Data.candidate, sender: Data.sender }))
-            }
+                if (targetUser) {
+
+                    targetUser["socket"].send(JSON.stringify({ type: "receiveCandidate", candidate: Data.candidate, sender: Data.sender }))
+                }
             }
 
             if (Data.type == "sendOffer") {
@@ -156,6 +178,7 @@ export default function SocketSetup(server) {
                 if (targetUser) {
                     if (single_calls.has(targetUser["socket"])) {
                         single_calls.get(targetUser["socket"]).busy = true
+                        single_calls.get(ws).otherCaller = Data.target
                     }
 
                     console.log(single_calls.get(targetUser["socket"]))
@@ -170,6 +193,7 @@ export default function SocketSetup(server) {
 
                     if (single_calls.has(targetUser["socket"])) {
                         single_calls.get(targetUser["socket"]).busy = true
+                        single_calls.get(ws).otherCaller = Data.target
                     }
 
 
